@@ -1,7 +1,7 @@
 ---
 title: "MP#3"
 author: "Steph Krieger, Clara Pue"
-format: html
+format: pdf
 editor: visual
 editor_options: 
   chunk_output_type: inline
@@ -101,13 +101,13 @@ ggplot(data_interaction, aes(x = Wordchoice, y = mean_score, group = Figurename,
 ```{r}
 anova(mod1, mod)
 ```
-ASK FOR HELP ON WEDNESDAY
+Based on our interaction plot, the additivity condition initially appears questionable because several lines are nonparallel and intersect. However, after running a partial F-test comparing the additive and interaction model, we found it produced a p-value of 0.1995. Since this is greater than 0.05, we fail to reject the null hypothesis that there is no interaction between candidate identity and question wording. Therefore, we will proceed with the additive model, while acknowledging that our relatively small sample size may limit our ability to detect an interaction.
 
-Based on our interaction plot above, the additivity condition does not appear to be met. None of the lines are parallel and several intersect, suggesting that the effect of question wording on voting likelihood depends on the race and gender of the political candidate. Notably, the white male candidate experiences an increase in mean voting likelihood between the wording conditions, while all three other candidates experience a decrease. To account for the potential non-additivity, we will include an interaction term between candidate identity and question wording in our model.
+ASK FOR HELP ON WEDNESDAY
 
 ### Same Variance
 
-To asses same variance condition, we conducted a Levene's test. The Levene's test produced a p-value of 0.4666, which is larger than 0.05, suggesting that we fail to reject the null hypothesis of equal variances. Additionally the ratio of the largest to smallest standard deviation was approximately 3.16, exceeding the recommended threshold of 2. This suggests that a potential violation of equal variance condition is present, especially for the white male condidate in the "Likely" wording condition.
+To asses same variance condition, we conducted a Levene's test. The Levene's test produced a p-value of 0.4666, which is larger than 0.05, suggesting that we fail to reject the null hypothesis of equal variances. Additionally the ratio of the largest to smallest standard deviation was approximately 3.16, exceeding the recommended threshold of 2. This, along with our residual plot, suggests that the equal variance condition remains questionable, and we will interpret our results with caution.
 
 ```{r}
 # Levene's Test
@@ -124,29 +124,35 @@ data |>
 ```
 
 ```{r}
-plot(mod, which = 1)
+plot(mod1, which = 1)
 ```
 
 ### Independence
 
-Each participant completed the survey independently, thus independence was met.
+Each participant completed the survey independently, thus independence was met. Despite our plot having slight heteroskedasticity, it does support that the independent condition is met.  
 
 ```{r}
-plot(residuals(mod), type = "p")
+plot(residuals(mod1), type = "p")
 abline(h = 0, col = "red")
 ```
 
 ### Normality
 
-To evaluate normality, we conducted a Shapiro-Wilk test which garnered a p-value of 0.1988, which is more than 0.05. which indicated evidence that we fail to reject normality. Additionally our Q-Q Plot
+Initially, we conducted a Shapiro-Wilk test on the residuals of our additive model, which garnered a p-value of 0.02539. Since this value is less than 0.05, we rejected the null hypothesis of normally distributed residuals. Additionally, our Q-Q plot supported that the normality condition is not met. To address this violation, we performed a squared transformation of our response variable. The transformed model produced a Shapiro-Wilk p-value of 0.1181, indicating that there is insufficient evidence against normality.
 
 ```{r}
-shapiro.test(residuals(mod))
+shapiro.test(residuals(mod1))
 ```
 
 ```{r}
-qqnorm(residuals(mod))
-qqline(residuals(mod), col = "red")
+qqnorm(residuals(mod1))
+qqline(residuals(mod1), col = "red")
+```
+```{r}
+mod_squared <- lm(Score^2 ~ Figurename + Wordchoice + Q11,
+                  data = data)
+
+shapiro.test(residuals(mod_squared))
 ```
 
 ### Zero Mean Residuals
@@ -156,5 +162,15 @@ The mean of the residuals was -2.158767e-17, which is approximately zero. Thus s
 ```{r}
 mean(residuals(mod))
 ```
+
+## ANCOVA Results
+
+
+```{r}
+Anova(mod1, type = 2)
+
+summary(mod1)
+```
+
 
 # Conclusion
