@@ -20,7 +20,7 @@ library(emmeans)
 
 ```{r}
 # load data
-data <- read_csv("/Users/stephkrieger/Documents/SDS 290/mp3.12:11.csv", show_col_types = FALSE)
+data <- read_csv("MP3.12:11.csv", show_col_types = FALSE)
 
 data <- data[-1, ]
 ```
@@ -53,8 +53,6 @@ data <- data |>
 # Introduction
 
 Our study is designed to explore how race and gender affect Smith students' perceptions of political figures. We also aimed to understand the relationship between political engagement and perception based on race and gender. We hypothesized that Smith students who were politically engaged would respond more positively to female and white political figures than black and male political figures. We hypothesized that there would be an interaction effect between race and gender in which white female politicians would be perceived the most highly. We also expected that students who reported being politically engaged would generally rate all politicians more positively than those who reported being less politically engaged.
-
-\
 
 # Method
 
