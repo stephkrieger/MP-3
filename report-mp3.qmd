@@ -1,0 +1,157 @@
+---
+title: "MP#3"
+author: "Steph Krieger, Clara Pue"
+format: html
+editor: visual
+editor_options: 
+  chunk_output_type: inline
+---
+
+```{r}
+#| include: FALSE
+library(dplyr)
+library(car)
+library(ggplot2)
+library(tidyverse)
+library(qualtRics)
+library(readr)
+library(emmeans)
+```
+
+```{r}
+# load data
+data <- read_csv("/Users/stephkrieger/Documents/SDS 290/mp3.12:11.csv", show_col_types = FALSE)
+
+data <- data[-1, ]
+```
+
+```{r}
+# clean data
+likert_map <- c(
+  "Extremely unlikely" = 1,
+  "Somewhat unlikely" = 2,
+  "Neither likely nor unlikely" = 3,
+  "Somewhat likely" = 4,
+  "Extremely likely" = 5
+)
+
+data <- data |>
+  slice(-1) |>
+  mutate(
+    Score = unname(likert_map[coalesce(Q4, Q5)]),
+    Figurename = case_when(
+      Figure == "Figure 1" ~ "white/male",
+      Figure == "Figure 2" ~ "white/female",
+      Figure == "Figure 3" ~ "black/male",
+      Figure == "Figure 4" ~ "black/female",
+      .default = NA_character_
+    )
+  )
+
+```
+
+# Introduction
+
+Our study is designed to look into how race and gender affect Smith students' perceptions of political figures.
+
+# Method
+
+Using a Qualtrics survey we administered a study to PSY 100 and SDS 290 students at Smith College. Our study was a 2 x 4 factorial design with a covariate, we had two factors, one with four levels and one with two levels. Our first factor was political candidate description that had four factors. For this factor, we showed each participant an identical passage describing the political candidate and only changed their race to either black or white and their gender to either male or female. The second factor, which had two levels, involved the word choice used in our question. After showing the political figure discription we asked respondants to rate how likely/unlikely they would be to vote for that candidate. Finally our covariate factor involved asking participants if they would consider themselves interested in politics prior to completing the survey.
+
+# Results
+
+```{r}
+# Additivity
+mod1 <- lm(Score ~ Figurename + Wordchoice + Q11,
+           data = data)
+
+# Interaction
+mod <- lm(Score ~ Figurename * Wordchoice + Q11,
+          data = data)
+```
+
+## Conditions
+
+### C
+
+### Additivity
+
+```{r}
+data_interaction <- data |>
+  group_by(Wordchoice, Figurename) |>
+  summarise(
+    mean_score = mean(Score, na.rm = TRUE),
+    se_score   = sd(Score, na.rm = TRUE) / sqrt(n()),
+    .groups    = "drop"
+  )
+
+ggplot(data_interaction, aes(x = Wordchoice, y = mean_score, group = Figurename, color = Figurename)) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 1) +
+  labs(
+    x = "Wording",
+    y = "Mean Rating",
+    color = "Figure"
+  ) +
+  theme_classic()
+```
+
+```{r}
+anova(mod1, mod)
+```
+
+Based on our interaction plot above, the additivity condition does not appear to be met. None of the lines are parallel and several intersect, suggesting that the effect of question wording on voting likelihood depends on the race and gender of the political candidate. Notably, the white male candidate experiences an increase in mean voting likelihood between the wording conditions, while all three other candidates experience a decrease. To account for the potential non-additivity, we will include an interaction term between candidate identity and question wording in our model.
+
+### Same Variance
+
+To asses same variance condition, we conducted a Levene's test. The Levene's test produced a p-value of 0.4666, which is larger than 0.05, suggesting that we fail to reject the null hypothesis of equal variances. Additionally the ratio of the largest to smallest standard deviation was approximately 3.16, exceeding the recommended threshold of 2. This suggests that a potential violation of equal variance condition is present, especially for the white male condidate in the "Likely" wording condition.
+
+```{r}
+# Levene's Test
+leveneTest(Score ~ interaction(Figurename, Wordchoice),
+           data = data)
+
+data |>
+  group_by(Figurename, Wordchoice) |>
+  summarise(
+    Variance = var(Score),
+    SD = sd(Score),
+    .groups = "drop"
+  )
+```
+
+```{r}
+plot(mod, which = 1)
+```
+
+### Independence
+
+Each participant completed the survey independently, thus independence was met.
+
+```{r}
+plot(residuals(mod), type = "p")
+abline(h = 0, col = "red")
+```
+
+### Normality
+
+To evaluate normality, we conducted a Shapiro-Wilk test which garnered a p-value of 0.1988, which is more than 0.05. which indicated evidence that we fail to reject normality. Additionally our Q-Q Plot
+
+```{r}
+shapiro.test(residuals(mod))
+```
+
+```{r}
+qqnorm(residuals(mod))
+qqline(residuals(mod), col = "red")
+```
+
+### Zero Mean Residuals
+
+The mean of the residuals was -2.158767e-17, which is approximately zero. Thus satisfying the zero mean condition.
+
+```{r}
+mean(residuals(mod))
+```
+
+# Conclusion
