@@ -102,6 +102,7 @@ ggplot(data_interaction, aes(x = Wordchoice, y = mean_score, group = Figurename,
 anova(mod1, mod)
 ```
 
+
 Based on our interaction plot, the additivity condition initially appears questionable because several lines are nonparallel and intersect. However, after running a partial F-test comparing the additive and interaction model, we found it produced a p-value of 0.1995. Since this is greater than 0.05, we fail to reject the null hypothesis that there is no interaction between candidate identity and question wording. Therefore, we will proceed with the additive model, while acknowledging that our relatively small sample size may limit our ability to detect an interaction.
 
 ASK FOR HELP ON WEDNESDAY
@@ -173,4 +174,16 @@ Anova(mod1, type = 2)
 summary(mod1)
 ```
 
+<<<<<<< HEAD
+=======
+```{r}
+
+library(emmeans)
+
+emm <- emmeans(mod1, ~ Figurename)
+pairs(emm, adjust = "none")
+summary(emm)
+```
+
+>>>>>>> 2f493ef1df9bcc8e0bfa8e9e7fd16e7b8a6ebf8a
 # Conclusion
