@@ -170,18 +170,22 @@ mean(residuals(mod))
 ## ANCOVA Results
 
 ```{r}
-Anova(mod1, type = 2)
+Anova(mod_squared, type = 2)
 
-summary(mod1)
+summary(mod_squared)
 ```
 
 ```{r}
 
 library(emmeans)
 
-emm <- emmeans(mod1, ~ Figurename)
+emm <- emmeans(mod_squared, ~ Figurename)
 pairs(emm, adjust = "none")
 summary(emm)
 ```
 
+We found through our ANOVA analysis that there was not a significant effect on reported likelihood of voting for a candidate in terms of whether or not someone reported being politically active (p=0.285>0.05). We also did not find a significant effect from word choice (p=0.30345>0.05). Initially, we did not find a significant difference in reported likelihood depending on the figure race/gender combination. However, when we investigated further we found that there was a significant difference in reported likelihood of voting when comparing every racial/gender category to the white/male one. For our post-hoc test, we used Tukey's LSD and we found that our respondents were significantly more likely to report a higher likelihood of voting for a white female candidate, a black female candidate, and a black male candidate than a white male candidate.
+
 # Conclusion
+
+
