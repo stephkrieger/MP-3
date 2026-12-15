@@ -102,11 +102,9 @@ ggplot(data_interaction, aes(x = Wordchoice, y = mean_score, group = Figurename,
 anova(mod1, mod)
 ```
 
-
 ASK FOR HELP ON WEDNESDAY
 
 Based on our interaction plot, the additivity condition initially appears questionable because several lines are nonparallel and intersect. However, after running a partial F-test comparing the additive and interaction model, we found it produced a p-value of 0.1995. Since this is greater than 0.05, we fail to reject the null hypothesis that there is no interaction between candidate identity and question wording. Therefore, we will proceed with the additive model, while acknowledging that our relatively small sample size may limit our ability to detect an interaction.
-
 
 ASK FOR HELP ON WEDNESDAY
 
@@ -134,7 +132,7 @@ plot(mod1, which = 1)
 
 ### Independence
 
-Each participant completed the survey independently, thus independence was met. Despite our plot having slight heteroskedasticity, it does support that the independent condition is met.  
+Each participant completed the survey independently, thus independence was met. Despite our plot having slight heteroskedasticity, it does support that the independent condition is met.
 
 ```{r}
 plot(residuals(mod1), type = "p")
@@ -153,6 +151,7 @@ shapiro.test(residuals(mod1))
 qqnorm(residuals(mod1))
 qqline(residuals(mod1), col = "red")
 ```
+
 ```{r}
 mod_squared <- lm(Score^2 ~ Figurename + Wordchoice + Q11,
                   data = data)
@@ -170,12 +169,19 @@ mean(residuals(mod))
 
 ## ANCOVA Results
 
-
 ```{r}
 Anova(mod1, type = 2)
 
 summary(mod1)
 ```
 
+```{r}
+
+library(emmeans)
+
+emm <- emmeans(mod1, ~ Figurename)
+pairs(emm, adjust = "none")
+summary(emm)
+```
 
 # Conclusion
