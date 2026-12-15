@@ -101,6 +101,7 @@ ggplot(data_interaction, aes(x = Wordchoice, y = mean_score, group = Figurename,
 ```{r}
 anova(mod1, mod)
 ```
+
 ASK FOR HELP ON WEDNESDAY
 
 Based on our interaction plot above, the additivity condition does not appear to be met. None of the lines are parallel and several intersect, suggesting that the effect of question wording on voting likelihood depends on the race and gender of the political candidate. Notably, the white male candidate experiences an increase in mean voting likelihood between the wording conditions, while all three other candidates experience a decrease. To account for the potential non-additivity, we will include an interaction term between candidate identity and question wording in our model.
