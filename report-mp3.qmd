@@ -20,7 +20,7 @@ library(emmeans)
 
 ```{r}
 # load data
-data <- read_csv("MP3.12:11.csv", show_col_types = FALSE)
+data <- read_csv("MP3.final.csv", show_col_types = FALSE)
 
 data <- data[-1, ]
 ```
@@ -56,9 +56,34 @@ Our study is designed to explore how race and gender affect Smith students' perc
 
 # Method
 
-Using a Qualtrics survey we administered a study to PSY 100 and SDS 290 students at Smith College. Our study was a 2 x 4 factorial design with a covariate, we had two factors, one with four levels and one with two levels. Our first factor was political candidate description that had four factors. For this factor, we showed each participant an identical passage describing the political candidate and only changed their race to either black or white and their gender to either male or female. The second factor, which had two levels, involved the word choice used in our question. After showing the political figure discription we asked respondants to rate how likely/unlikely they would be to vote for that candidate. Finally our covariate factor involved asking participants if they would consider themselves interested in politics prior to completing the survey.
+Using a Qualtrics survey we administered a study to PSY 100 and SDS 290 students at Smith College. Our study was a 2 x 4 factorial design with a measured categorical explanatory variable, we had two factors, one with four levels and one with two levels. Our first factor was political candidate description that had four levels For this factor, we showed each participant an identical passage describing the political candidate and only changed their race to either black or white and their gender to either male or female. The second factor, which had two levels, involved the word choice used in our question. After showing the political figure description we asked respondents to rate how likely/unlikely they would be to vote for that candidate. Finally our measured categorical explanatory variable factor involved asking participants if they would consider themselves interested in politics prior to completing the survey. We will use an additive ANOVA model with two experimental factors and one measured categorical explanatory variable to asses our survey results.
 
 # Results
+
+## Descriptive Statistics
+
+Here are the descriptive statistics from our survey responses. As you can see, the group with the highest mean response for willingness to vote for them was black male with the "likely" word choice (4.833). 
+
+```{r}
+#| echo: false
+summary_table <- data %>%
+  group_by(Figurename, Wordchoice) %>%
+  summarise(
+    n = sum(!is.na(Score)),
+    Mean = mean(Score, na.rm = TRUE),
+    SD = sd(Score, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+knitr::kable(
+  summary_table,
+  digits = 2,
+  col.names = c("Candidate Identity", "Wording", "n", "Mean", "SD"),
+  caption = "Descriptive Statistics by Experimental Condition",
+  booktabs = TRUE
+)
+```
+
 
 ```{r}
 # Additivity
@@ -102,14 +127,13 @@ ggplot(data_interaction, aes(x = Wordchoice, y = mean_score, group = Figurename,
 anova(mod1, mod)
 ```
 
-
-Based on our interaction plot, the additivity condition initially appears questionable because several lines are nonparallel and intersect. However, after running a partial F-test comparing the additive and interaction model, we found it produced a p-value of 0.1995. Since this is greater than 0.05, we fail to reject the null hypothesis that there is no interaction between candidate identity and question wording. Therefore, we will proceed with the additive model, while acknowledging that our relatively small sample size may limit our ability to detect an interaction.
-
-ASK FOR HELP ON WEDNESDAY
+Based on the interaction plot above, the additivity condition appears questionable because several lines are nonparallel and intersect. However, after running a partial F-test to compare the additive and interaction models, it produced a p-value of 0.08052. The p-value is greater than 0.05 suggesting that we fail to reject the null hypothesis of no interaction between candidate identity and question wording. Therefore proceed with the additive model for simplicity, while acknowledging that our relatively small sample size may limit our ability to detect an interaction.
 
 ### Same Variance
 
-To asses same variance condition, we conducted a Levene's test. The Levene's test produced a p-value of 0.4666, which is larger than 0.05, suggesting that we fail to reject the null hypothesis of equal variances. Additionally the ratio of the largest to smallest standard deviation was approximately 3.16, exceeding the recommended threshold of 2. This, along with our residual plot, suggests that the equal variance condition remains questionable, and we will interpret our results with caution.
+To asses same variance condition, we conducted a Levene's test. The Levene's test produced a p-value of 0.5508, which is larger than 0.05, suggesting that we fail to reject the null hypothesis of equal variances. Additionally the ratio of the largest to smallest standard deviation was approximately 2.86, exceeding the recommended threshold of 2. This, along with our residual plot, suggests that the equal variance condition remains questionable, and we will interpret our results with caution.
+
+Additionally, our additive ANOVA model accounted for approximately 26.38% of the observed variability in participants' willingness to vote.
 
 ```{r}
 # Levene's Test
@@ -128,10 +152,13 @@ data |>
 ```{r}
 plot(mod1, which = 1)
 ```
+```{r}
+summary(mod1)$r.squared
+```
 
 ### Independence
 
-Each participant completed the survey independently, thus independence was met. Despite our plot having slight heteroskedasticity, it does support that the independent condition is met.
+Each participant completed the survey independently, thus independence was met. Additionally our residuals plot does not display any obvious patterns. 
 
 ```{r}
 plot(residuals(mod1), type = "p")
@@ -140,7 +167,7 @@ abline(h = 0, col = "red")
 
 ### Normality
 
-Initially, we conducted a Shapiro-Wilk test on the residuals of our additive model, which garnered a p-value of 0.02539. Since this value is less than 0.05, we rejected the null hypothesis of normally distributed residuals. Additionally, our Q-Q plot supported that the normality condition is not met. To address this violation, we performed a squared transformation of our response variable. The transformed model produced a Shapiro-Wilk p-value of 0.1181, indicating that there is insufficient evidence against normality.
+Our Shapiro-Wilk's test on the residuals of our additive model garnered a p-value of 0.002745. Since this value is less than 0.05, we rejected the null hypothesis of normally distributed residuals. Additionally, our Q-Q plot supported that the normality condition is not met. However, this violation could be due to the nature of our survey having a five-point likert scale, so we will interperet our ANOVA results with caution.
 
 ```{r}
 shapiro.test(residuals(mod1))
@@ -150,23 +177,19 @@ shapiro.test(residuals(mod1))
 qqnorm(residuals(mod1))
 qqline(residuals(mod1), col = "red")
 ```
-
-```{r}
-mod_squared <- lm(Score^2 ~ Figurename + Wordchoice + Q11,
-                  data = data)
-
-shapiro.test(residuals(mod_squared))
-```
-
 ### Zero Mean Residuals
 
-The mean of the residuals was -2.158767e-17, which is approximately zero. Thus satisfying the zero mean condition.
+The mean of the residuals was -1.251722e-17, which is approximately zero. Thus satisfying the zero mean condition.
 
 ```{r}
-mean(residuals(mod))
+mean(residuals(mod1))
 ```
 
-## ANCOVA Results
+## ANOVA Results
+
+After running our ANOVA model we found statistically significant results (p-value of 0.03705) that people's willingness to vote differed dependent on the political candidate identity they were given. However, our ANOVA results found no statistically significant evidence that word choice had an effect on people's willingness to vote.
+
+Additionally our results did find that those who identified as politically engaged rated candidate approximately 0.47 points higher than those who do not identify as politically engaged. However, after running our ANOVA test we found this difference was not statistically significant. 
 
 ```{r}
 Anova(mod1, type = 2)
@@ -174,16 +197,33 @@ Anova(mod1, type = 2)
 summary(mod1)
 ```
 
-<<<<<<< HEAD
-=======
-```{r}
+After running our ANOVA, we conducted pairwise comparisons using a Tukey adjustment to account for multiple comparisons and determine which candidate identities differed significantly. We found black male political candidates received high rating by approximately 0.952 points than white male candidates (p = 0.0204, 95% CI: [0.114, 1.791]). All other pairwise comparisons had p-values greater than 0.05 suggesting insufficient evidence of differences between the remaining candidate indentities.
 
+These findings went against our original hypothesis that white female political candidates would receive the highest ratings. However, given the violations to the normality and equal variance conditions these results should be interpreted with caution. 
+
+```{r}
 library(emmeans)
 
 emm <- emmeans(mod1, ~ Figurename)
-pairs(emm, adjust = "none")
-summary(emm)
+
+pairs(emm, adjust = "tukey")
+
+confint(pairs(emm, adjust = "tukey"))
+```
+```{r}
+tukey_df <- as.data.frame(
+  confint(pairs(emm, adjust = "tukey"))
+)
+
+ggplot(tukey_df, aes(x = contrast, y = estimate)) +
+  geom_hline(yintercept = 0, linetype = "dashed",
+             color = "gray50") +
+  geom_point(size = 3, color = "steelblue") +
+  geom_errorbar(aes(ymin = lower.CL, ymax = upper.CL),
+                width = 0.15, color = "steelblue") +
+  coord_flip() 
 ```
 
->>>>>>> 2f493ef1df9bcc8e0bfa8e9e7fd16e7b8a6ebf8a
+
+
 # Conclusion
