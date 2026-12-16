@@ -192,9 +192,9 @@ After running our ANOVA model we found statistically significant results (p-valu
 Additionally our results did find that those who identified as politically engaged rated candidate approximately 0.47 points higher than those who do not identify as politically engaged. However, after running our ANOVA test we found this difference was not statistically significant. 
 
 ```{r}
-Anova(mod_squared, type = 2)
+Anova(mod1, type = 2)
 
-summary(mod_squared)
+summary(mod1)
 ```
 
 After running our ANOVA, we conducted pairwise comparisons using a Tukey adjustment to account for multiple comparisons and determine which candidate identities differed significantly. We found black male political candidates received high rating by approximately 0.952 points than white male candidates (p = 0.0204, 95% CI: [0.114, 1.791]). All other pairwise comparisons had p-values greater than 0.05 suggesting insufficient evidence of differences between the remaining candidate identities.
