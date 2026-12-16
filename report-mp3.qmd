@@ -162,7 +162,7 @@ Each participant completed the survey independently, thus independence was met. 
 
 ```{r}
 plot(residuals(mod1), type = "p")
-abline(h = 0, col = "red")
+abline(h = 0, col = "magenta")
 ```
 
 ### Normality
@@ -175,14 +175,17 @@ shapiro.test(residuals(mod1))
 
 ```{r}
 qqnorm(residuals(mod1))
-qqline(residuals(mod1), col = "red")
+qqline(residuals(mod1), col = "magenta")
 ```
 ### Zero Mean Residuals
 
-The mean of the residuals was -1.251722e-17, which is approximately zero. Thus satisfying the zero mean condition.
+Our histogram looks roughly balanced and 0 centered. However, the mean of the residuals was -1.251722e-17, which is approximately zero. Thus we can conclude that this is satisfying the zero mean condition.
 
 ```{r}
 mean(residuals(mod1))
+```
+```{r}
+hist(residuals(mod1))
 ```
 
 ## ANOVA Results
@@ -217,10 +220,10 @@ tukey_df <- as.data.frame(
 
 ggplot(tukey_df, aes(x = contrast, y = estimate)) +
   geom_hline(yintercept = 0, linetype = "dashed",
-             color = "gray50") +
-  geom_point(size = 3, color = "steelblue") +
+             color = "deeppink") +
+  geom_point(size = 3, color = "purple") +
   geom_errorbar(aes(ymin = lower.CL, ymax = upper.CL),
-                width = 0.15, color = "steelblue") +
+                width = 0.15, color = "purple") +
   coord_flip() 
 ```
 
