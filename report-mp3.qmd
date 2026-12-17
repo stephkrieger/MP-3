@@ -62,7 +62,7 @@ Using a Qualtrics survey we administered a study to PSY 100 and SDS 290 students
 
 ## Descriptive Statistics
 
-Here are the descriptive statistics from our survey responses. As you can see, the group with the highest mean response for willingness to vote for them was black male with the "likely" word choice (4.833). 
+Here are the descriptive statistics from our survey responses. As you can see, the group with the highest mean response for willingness to vote for them was black male with the "likely" word choice (4.833).
 
 ```{r}
 #| echo: false
@@ -83,7 +83,6 @@ knitr::kable(
   booktabs = TRUE
 )
 ```
-
 
 ```{r}
 # Additivity
@@ -152,13 +151,14 @@ data |>
 ```{r}
 plot(mod1, which = 1)
 ```
+
 ```{r}
 summary(mod1)$r.squared
 ```
 
 ### Independence
 
-Each participant completed the survey independently, thus independence was met. Additionally our residuals plot does not display any obvious patterns. 
+Each participant completed the survey independently, thus independence was met. Additionally our residuals plot does not display any obvious patterns.
 
 ```{r}
 plot(residuals(mod1), type = "p")
@@ -177,6 +177,7 @@ shapiro.test(residuals(mod1))
 qqnorm(residuals(mod1))
 qqline(residuals(mod1), col = "red")
 ```
+
 ### Zero Mean Residuals
 
 The mean of the residuals was -1.251722e-17, which is approximately zero. Thus satisfying the zero mean condition.
@@ -189,7 +190,7 @@ mean(residuals(mod1))
 
 After running our ANOVA model we found statistically significant results (p-value of 0.03705) that people's willingness to vote differed dependent on the political candidate identity they were given. However, our ANOVA results found no statistically significant evidence that word choice had an effect on people's willingness to vote.
 
-Additionally our results did find that those who identified as politically engaged rated candidate approximately 0.47 points higher than those who do not identify as politically engaged. However, after running our ANOVA test we found this difference was not statistically significant. 
+Additionally our results did find that those who identified as politically engaged rated candidate approximately 0.47 points higher than those who do not identify as politically engaged. However, after running our ANOVA test we found this difference was not statistically significant.
 
 ```{r}
 Anova(mod1, type = 2)
@@ -197,9 +198,9 @@ Anova(mod1, type = 2)
 summary(mod1)
 ```
 
-After running our ANOVA, we conducted pairwise comparisons using a Tukey adjustment to account for multiple comparisons and determine which candidate identities differed significantly. We found black male political candidates received high rating by approximately 0.952 points than white male candidates (p = 0.0204, 95% CI: [0.114, 1.791]). All other pairwise comparisons had p-values greater than 0.05 suggesting insufficient evidence of differences between the remaining candidate identities.
+After running our ANOVA, we conducted pairwise comparisons using a Tukey adjustment to account for multiple comparisons and determine which candidate identities differed significantly. We found black male political candidates received high rating by approximately 0.952 points than white male candidates (p = 0.0204, 95% CI: \[0.114, 1.791\]). All other pairwise comparisons had p-values greater than 0.05 suggesting insufficient evidence of differences between the remaining candidate identities.
 
-These findings went against our original hypothesis that white female political candidates would receive the highest ratings. However, given the violations to the normality and equal variance conditions these results should be interpreted with caution. 
+These findings went against our original hypothesis that white female political candidates would receive the highest ratings. However, given the violations to the normality and equal variance conditions these results should be interpreted with caution.
 
 ```{r}
 library(emmeans)
@@ -224,8 +225,4 @@ ggplot(tukey_df, aes(x = contrast, y = estimate)) +
   coord_flip() 
 ```
 
-
-
 # Conclusion
-
-
