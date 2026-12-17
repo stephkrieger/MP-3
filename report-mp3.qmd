@@ -56,13 +56,14 @@ Our study is designed to explore how race and gender affect Smith students' perc
 
 # Method
 
-Using a Qualtrics survey we administered a study to PSY 100 and SDS 290 students at Smith College. Our study was a 2 x 4 factorial design with a measured categorical explanatory variable, we had two factors, one with four levels and one with two levels. Our first factor was political candidate description that had four levels For this factor, we showed each participant an identical passage describing the political candidate and only changed their race to either black or white and their gender to either male or female. The second factor, which had two levels, involved the word choice used in our question. After showing the political figure description we asked respondents to rate how likely/unlikely they would be to vote for that candidate. Finally our measured categorical explanatory variable factor involved asking participants if they would consider themselves interested in politics prior to completing the survey. We will use an additive ANOVA model with two experimental factors and one measured categorical explanatory variable to asses our survey results.
+Using a Qualtrics survey we administered a study to PSY 100 and SDS 290 students at Smith College. Our study was a 2 x 4 factorial design with a measured categorical explanatory variable, we had two factors, one with four levels and one with two levels. Our first factor was a political candidate description that had four levels. For this factor, we showed each participant an identical passage describing the political candidate and only changed their race to either black or white and their gender to either male or female. The second factor, which had two levels, involved the word choice used in our question. After showing the political figure description we asked respondents to rate how likely/unlikely they would be to vote for that candidate. Finally our measured categorical explanatory variable factor involved asking participants if they would consider themselves interested in politics prior to completing the survey. We will use an additive ANOVA model with two experimental factors and one measured categorical explanatory variable to assess our survey results.
 
 # Results
 
 ## Descriptive Statistics
 
 Here are the descriptive statistics from our survey responses. As you can see, the group with the highest mean response for willingness to vote for them was black male with the "likely" word choice (4.833). 
+
 
 ```{r}
 #| echo: false
@@ -97,9 +98,9 @@ mod <- lm(Score ~ Figurename * Wordchoice + Q11,
 
 ## Conditions
 
-### C
+### Constant
 
-We assume that the effects are constant based on the design of the Qualtrics survey as each participant was presented the conditions in the same manner.
+We assume that the effects are constant based on the design of the Qualtrics survey as each participant was presented with the conditions in the same manner.
 
 ### Additivity
 
@@ -131,7 +132,7 @@ Based on the interaction plot above, the additivity condition appears questionab
 
 ### Same Variance
 
-To asses same variance condition, we conducted a Levene's test. The Levene's test produced a p-value of 0.5508, which is larger than 0.05, suggesting that we fail to reject the null hypothesis of equal variances. Additionally the ratio of the largest to smallest standard deviation was approximately 2.86, exceeding the recommended threshold of 2. This, along with our residual plot, suggests that the equal variance condition remains questionable, and we will interpret our results with caution.
+To asses same variance condition, we conducted a Levene's test. The Levene's test produced a p-value of 0.5508, which is larger than 0.05, suggesting that we fail to reject the null hypothesis of equal variances. However, the ratio of the largest to smallest standard deviation was approximately 2.86, exceeding the recommended threshold of 2. This, along with our residual plot, suggests that the equal variance condition remains questionable, and we will interpret our results with caution.
 
 Additionally, our additive ANOVA model accounted for approximately 26.38% of the observed variability in participants' willingness to vote.
 
@@ -167,7 +168,7 @@ abline(h = 0, col = "magenta")
 
 ### Normality
 
-Our Shapiro-Wilk's test on the residuals of our additive model garnered a p-value of 0.002745. Since this value is less than 0.05, we rejected the null hypothesis of normally distributed residuals. Additionally, our Q-Q plot supported that the normality condition is not met. However, this violation could be due to the nature of our survey having a five-point likert scale, so we will interperet our ANOVA results with caution.
+Our Shapiro-Wilk's test on the residuals of our additive model garnered a p-value of 0.002745. Since this value is less than 0.05, we rejected the null hypothesis of normally distributed residuals. Additionally, our Q-Q plot supported that the normality condition is not met. However, this violation could be due to the nature of our survey having a five-point likert scale, so we will interpret our ANOVA results with caution
 
 ```{r}
 shapiro.test(residuals(mod1))
@@ -179,7 +180,7 @@ qqline(residuals(mod1), col = "magenta")
 ```
 ### Zero Mean Residuals
 
-Our histogram looks roughly balanced and 0 centered. However, the mean of the residuals was -1.251722e-17, which is approximately zero. Thus we can conclude that this is satisfying the zero mean condition.
+Our histogram looks roughly balanced and 0 centered. The mean of the residuals was -1.251722e-17, which is approximately zero. Thus we can conclude that this is satisfying the zero mean condition.
 
 ```{r}
 mean(residuals(mod1))
@@ -190,9 +191,10 @@ hist(residuals(mod1))
 
 ## ANOVA Results
 
-After running our ANOVA model we found statistically significant results (p-value of 0.03705) that people's willingness to vote differed dependent on the political candidate identity they were given. However, our ANOVA results found no statistically significant evidence that word choice had an effect on people's willingness to vote.
+After running our ANOVA model we found statistically significant results (p-value of 0.03705) that people's willingness to vote differed depending on the political candidate identity they were given. However, our ANOVA results found no statistically significant evidence that word choice had an effect on people's willingness to vote.
 
-Additionally our results did find that those who identified as politically engaged rated candidate approximately 0.47 points higher than those who do not identify as politically engaged. However, after running our ANOVA test we found this difference was not statistically significant. 
+Additionally our results did find that those who identified as politically engaged rated candidates approximately 0.47 points higher than those who do not identify as politically engaged. However, after running our ANOVA test we found this difference was not statistically significant. 
+ 
 
 ```{r}
 Anova(mod1, type = 2)
@@ -220,10 +222,10 @@ tukey_df <- as.data.frame(
 
 ggplot(tukey_df, aes(x = contrast, y = estimate)) +
   geom_hline(yintercept = 0, linetype = "dashed",
-             color = "deeppink") +
-  geom_point(size = 3, color = "purple") +
+             color = "purple") +
+  geom_point(size = 3, color = "magenta") +
   geom_errorbar(aes(ymin = lower.CL, ymax = upper.CL),
-                width = 0.15, color = "purple") +
+                width = 0.15, color = "magenta") +
   coord_flip() 
 ```
 
@@ -231,4 +233,5 @@ ggplot(tukey_df, aes(x = contrast, y = estimate)) +
 
 # Conclusion
 
+We originally set out to answer the research question of how race and gender affect Smith students’ reported likelihood of voting for political figures. We also were interested in how word choice and reported interest in politics also affected these outcomes. We found no interaction effects present between any of these factors. However, we did find that Smith students reported being significantly more likely to vote for black male politicians than white male politicians. It is important, however, that we acknowledge that there were limitations in our study that might reduce the scope of our findings. First, our assumption of normality was violated, which limits the validity of our results. Our assumption of equal variance was also questionable, which again requires that we interpret these results with caution. The dataset we pulled from was SDS 290 and PSY 100 students who might be more or less politically motivated than the overall Smith population. This limits our ability to generalize to the larger Smith population as we might have had different results if we pooled from a wider selection of students. Our sample size of 38 students was also small compared to the overall Smith student body, which further reduces the ability of our data set to represent the population. The significance in our results should be interpreted with caution.
 
