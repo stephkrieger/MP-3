@@ -1,5 +1,5 @@
 ---
-title: "MP#3"
+title: "The Impact of Political Candidates Race and Gender on Smith Students' Willingness to Vote"
 author: "Steph Krieger, Clara Pue"
 format: pdf
 editor: visual
@@ -56,7 +56,7 @@ Our study is designed to explore how race and gender affect Smith students' perc
 
 # Method
 
-Using a Qualtrics survey we administered a study to PSY 100 and SDS 290 students at Smith College. Our study was a 2 x 4 factorial design with a measured categorical explanatory variable, we had two factors, one with four levels and one with two levels. Our first factor was a political candidate description that had four levels. For this factor, we showed each participant an identical passage describing the political candidate and only changed their race to either black or white and their gender to either male or female. The second factor, which had two levels, involved the word choice used in our question. After showing the political figure description we asked respondents to rate how likely/unlikely they would be to vote for that candidate. Finally our measured categorical explanatory variable factor involved asking participants if they would consider themselves interested in politics prior to completing the survey. We will use an additive ANOVA model with two experimental factors and one measured categorical explanatory variable to assess our survey results.
+Using a Qualtrics survey we administered a study to PSY 100 and SDS 290 students at Smith College and received a total of 51 responses. Our study was a 2 x 4 factorial design with a measured categorical explanatory variable, we had two factors, one with four levels and one with two levels. Our first factor was a political candidate description that had four levels. For this factor, we showed each participant an identical passage describing the political candidate and only changed their race to either black or white and their gender to either male or female. The second factor, which had two levels, involved the word choice used in our question. After showing the political figure description we asked respondents to rate how likely/unlikely they would be to vote for that candidate. Finally our measured categorical explanatory variable factor involved asking participants if they would consider themselves interested in politics prior to completing the survey. We will use an additive ANOVA model with two experimental factors and one measured categorical explanatory variable to assess our survey results.
 
 # Results
 
@@ -187,7 +187,7 @@ Our histogram looks roughly balanced and 0 centered. The mean of the residuals w
 mean(residuals(mod1))
 ```
 ```{r}
-hist(residuals(mod1))
+hist(residuals(mod1), col = "Magenta")
 ```
 
 ## ANOVA Results
@@ -226,9 +226,10 @@ ggplot(tukey_df, aes(x = contrast, y = estimate)) +
   geom_point(size = 3, color = "magenta") +
   geom_errorbar(aes(ymin = lower.CL, ymax = upper.CL),
                 width = 0.15, color = "magenta") +
+  theme_minimal() +
   coord_flip() 
 ```
 
 # Conclusion
 
-We originally set out to answer the research question of how race and gender affect Smith students’ reported likelihood of voting for political figures. We also were interested in how word choice and reported interest in politics also affected these outcomes. We found no interaction effects present between any of these factors. However, we did find that Smith students reported being significantly more likely to vote for black male politicians than white male politicians. It is important, however, that we acknowledge that there were limitations in our study that might reduce the scope of our findings. First, our assumption of normality was violated, which limits the validity of our results. Our assumption of equal variance was also questionable, which again requires that we interpret these results with caution. The dataset we pulled from was SDS 290 and PSY 100 students who might be more or less politically motivated than the overall Smith population. This limits our ability to generalize to the larger Smith population as we might have had different results if we pooled from a wider selection of students. Our sample size of 38 students was also small compared to the overall Smith student body, which further reduces the ability of our data set to represent the population. The significance in our results should be interpreted with caution.
+We originally set out to answer the research question of how race and gender affect Smith students’ reported likelihood of voting for political figures. We also were interested in how word choice and reported interest in politics also affected these outcomes. We found no interaction effects present between any of these factors. However, we did find that Smith students reported being significantly more likely to vote for black male politicians than white male politicians. It is important, however, that we acknowledge that there were limitations in our study that might reduce the scope of our findings. First, our assumption of normality was violated, which limits the validity of our results. Our assumption of equal variance was also questionable, which again requires that we interpret these results with caution. The data set we pulled from was SDS 290 and PSY 100 students who might be more or less politically motivated than the overall Smith population. This limits our ability to generalize to the larger Smith population as we might have had different results if we pooled from a wider selection of students. Our sample size of 51 students was also small compared to the overall Smith student body, which further reduces the ability of our data set to represent the population. The significance in our results should be interpreted with caution.
