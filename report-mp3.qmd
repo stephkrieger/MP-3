@@ -1,15 +1,15 @@
 ---
-title: "The Impact of Political Candidates Race and Gender on Smith Students' Willingness to Vote"
+title: "MP 3 draft"
 author: "Steph Krieger, Clara Pue"
 format: pdf
 editor: visual
 editor_options: 
   chunk_output_type: inline
 ---
-
 ```{r}
 #| include: FALSE
 library(dplyr)
+library(patchwork)
 library(car)
 library(ggplot2)
 library(tidyverse)
@@ -19,14 +19,8 @@ library(emmeans)
 ```
 
 ```{r}
-# load data
 data <- read_csv("MP3.final.csv", show_col_types = FALSE)
 
-data <- data[-1, ]
-```
-
-```{r}
-# clean data
 likert_map <- c(
   "Extremely unlikely" = 1,
   "Somewhat unlikely" = 2,
@@ -37,6 +31,7 @@ likert_map <- c(
 
 data <- data |>
   slice(-1) |>
+  slice(-1) |>
   mutate(
     Score = unname(likert_map[coalesce(Q4, Q5)]),
     Figurename = case_when(
@@ -44,32 +39,36 @@ data <- data |>
       Figure == "Figure 2" ~ "white/female",
       Figure == "Figure 3" ~ "black/male",
       Figure == "Figure 4" ~ "black/female",
-      .default = NA_character_
+      .default = NA_character_),
+    Race = case_when(
+      Figurename == "white/male" ~ "White",
+      Figurename == "white/female" ~ "White",
+      Figurename == "black/male" ~ "Black",
+      Figurename == "black/female" ~ "Black",
+      .default = NA_character_),
+    Gender = case_when(
+      Figurename == "white/male" ~ "Male",
+      Figurename == "white/female" ~ "Female",
+      Figurename == "black/male" ~ "Male",
+      Figurename == "black/female" ~ "Female",
+      .default = NA_character_),
+    Politicalinterest = Q11
     )
-  )
 
+data <- data |>
+  select(Figurename, Race, Gender, Score, Wordchoice, Politicalinterest)
 ```
 
-# Introduction
-
-Our study is designed to explore how race and gender affect Smith students' perceptions of political figures. We also aimed to understand the relationship between political engagement and perception based on race and gender. We hypothesized that Smith students who were politically engaged would respond more positively to female and white political figures than black and male political figures. We hypothesized that participants would report the greatest willingness to vote for White female political candidates compared to the other three candidate identities. We also expected that students who reported being politically engaged would generally rate all politicians more positively than those who reported being less politically engaged.
-
-# Method
-
-Using a Qualtrics survey we administered a study to PSY 100 and SDS 290 students at Smith College and received a total of 52 responses, of which 51 were completed. Our study was a 2 x 4 factorial design with a measured categorical explanatory variable, we had two factors, one with four levels and one with two levels. Each participant was randomly assigned one level for both of our factors. Our first factor was a political candidate description that had four levels. For this factor, we showed each participant an identical passage describing the political candidate and only changed their race to either black or white and their gender to either male or female. The second factor, which had two levels, involved the word choice used in our question. After showing the political figure description we asked respondents to rate how likely/unlikely they would be to vote for that candidate. Participants were able to respond to this question on a five-point scale from either 1 (Extremely unlikely) to 5 (Extremely likely).
-
-Finally our measured categorical explanatory variable factor involved asking participants if they would consider themselves interested in politics prior to completing the survey. We will use an additive ANOVA model with two experimental factors and one measured categorical explanatory variable to assess our survey results.
+# Introduction 
+Our study is designed to explore how race and gender affect Smith students' perceptions of political figures. We also aimed to understand the relationship between political engagement and perception based on race and gender. We hypothesized that participants would report the greatest likelihood to vote for White female political candidates compared to the other three candidate identities. We also expected that students who reported being politically engaged would generally rate all politicians more positively than those who reported being less politically engaged.
 
 # Results
-
 ## Descriptive Statistics
-
-Here are the descriptive statistics from our survey responses. As you can see, the group with the highest mean response for willingness to vote for them was black male with the "likely" word choice (4.833) and the group with the lowest was white male with the "likely" word choice (3.00). Additionally from the box plot below we can see that the likely condition had three outliers while the unlikely condition only had one. 
-
+Based on our survey responses, the political candidate that received the highest mean responses for those likely to vote for them was black male (4.64) and the lowest was white male (3.58).
 ```{r}
 #| echo: false
-summary_table <- data %>%
-  group_by(Figurename, Wordchoice) %>%
+summary_table1 <- data |>
+  group_by(Race, Gender) |>
   summarise(
     n = sum(!is.na(Score)),
     Mean = mean(Score, na.rm = TRUE),
@@ -78,101 +77,141 @@ summary_table <- data %>%
   )
 
 knitr::kable(
-  summary_table,
+  summary_table1,
   digits = 2,
-  col.names = c("Candidate Identity", "Wording", "n", "Mean", "SD"),
-  caption = "Descriptive Statistics by Experimental Condition",
-  booktabs = TRUE
-)
+  col.names = c("Race", "Gender", "n", "Mean", "SD"),
+  caption = "Mean Responses Based on Candidate Race and Gender",
+  booktabs = TRUE)
 ```
+Interestingly mean responses were higher when participants were presented with the word choice unlikely. Overall, black male candidates presented with the likely word choice had the highest reported responses for likelihood to vote, where as white male candidates presented with the likely word choice had the lowest.
 ```{r}
 #| echo: false
-ggplot(data, aes(x = Score, y = Figurename, fill = Figurename)) + geom_boxplot() + 
-  facet_wrap(~Wordchoice) +
-  coord_flip() + 
-  theme_classic() +
-  theme(legend.position = "none")  +
-  theme(axis.text.x = element_text(angle = 45, vjust = 1, hjust = 1)) +
-  labs(
-    title = "Mean Response of Willingness to Vote",
-    y = "Political Candidate",
-    x = "Score 1 - 5"
+summary_table1 <- data |>
+  group_by(Wordchoice) |>
+  summarise(
+    n = sum(!is.na(Score)),
+    Mean = mean(Score, na.rm = TRUE),
+    SD = sd(Score, na.rm = TRUE),
+    .groups = "drop"
   )
 
+knitr::kable(
+  summary_table1,
+  digits = 2,
+  col.names = c("Question Word Choice", "n", "Mean", "SD"),
+  caption = "Mean Responses Based on Question Word Choice",
+  booktabs = TRUE)
 ```
-
-
-
+Finally, those who reported being interested in politics had a higher mean response rating when asked their likelihood to vote for each candidate. 
 ```{r}
-# Additivity
-mod1 <- lm(Score ~ Figurename + Wordchoice + Q11,
-           data = data)
+#| echo: false
+summary_table1 <- data |>
+  group_by(Politicalinterest) |>
+  summarise(
+    n = sum(!is.na(Score)),
+    Mean = mean(Score, na.rm = TRUE),
+    SD = sd(Score, na.rm = TRUE),
+    .groups = "drop"
+  )
 
-# Interaction
-mod <- lm(Score ~ Figurename * Wordchoice + Q11,
-          data = data)
+knitr::kable(
+  summary_table1,
+  digits = 2,
+  col.names = c("Reported Being Interested in Politics", "n", "Mean", "SD"),
+  caption = "Mean Responses Based on Self Reported Political Interest",
+  booktabs = TRUE)
 ```
 
 ## Conditions
+Before running our analysis, first we must check conditions to ensure a three-way ANOVA test is the right fit.
 
 ### Constant
 
 We assume that the effects are constant based on the design of the Qualtrics survey as each participant was presented with the conditions in the same manner.
 
 ### Additivity
-
 ```{r}
-data_interaction <- data |>
-  group_by(Wordchoice, Figurename) |>
-  summarise(
-    mean_score = mean(Score, na.rm = TRUE),
-    se_score   = sd(Score, na.rm = TRUE) / sqrt(n()),
-    .groups    = "drop"
+library(dplyr)
+library(ggplot2)
+library(patchwork)
+
+tight_theme <- theme_classic() +
+  theme(
+    plot.margin = margin(4, 4, 4, 4, "pt"),
+    plot.title  = element_text(size = 11, face = "bold")
   )
 
-ggplot(data_interaction, aes(x = Wordchoice, y = mean_score, group = Figurename, color = Figurename)) +
-  geom_line(linewidth = 1) +
-  geom_point(size = 1) +
-  labs(
-    x = "Wording",
-    y = "Mean Rating",
-    color = "Figure"
-  ) +
-  theme_classic()
+make_plot <- function(x_var, group_var, x_label, palette_name) {
+  data |>
+    group_by(.data[[x_var]], .data[[group_var]]) |>
+    summarise(
+      mean_score = mean(Score, na.rm = TRUE),
+      se_score   = sd(Score, na.rm = TRUE) / sqrt(n()),
+      .groups    = "drop"
+    ) |>
+    ggplot(aes(
+      x     = .data[[x_var]],
+      y     = mean_score,
+      group = .data[[group_var]],
+      color = .data[[group_var]]
+    )) +
+    geom_line(linewidth = 1) +
+    geom_point(size = 1) +
+    scale_color_brewer(palette = palette_name) +
+    labs(
+      title = paste(x_label, "by", group_var),
+      x     = x_label,
+      y     = "Mean Rating",
+      color = group_var
+    ) +
+    tight_theme
+}
+
+p1 <- make_plot("Wordchoice",        "Race",   "Wording",            "Set1")
+p2 <- make_plot("Wordchoice",        "Gender", "Wording",            "Dark2")
+p3 <- make_plot("Politicalinterest", "Race",   "Political Interest", "Set1")
+p4 <- make_plot("Politicalinterest", "Gender", "Political Interest", "Dark2")
+
+(p1 + p2 + p3 + p4) +
+  plot_layout(ncol = 2, guides = "collect") &
+  theme(legend.position = "bottom")
+
 ```
+First we checked interaction visually by making four two-way interaction plots. The first interaction plot in the upper left shows the relationship between word choice and race, which shows non-parallel lines with no crossover The second interaction plot on the upper right shows word choice and gender, and is not parallel and does have intersecting lines. The bottom left displayed political interest and race again with lines that are not parallel but that do have no intersection. Finally, the bottom right shows political interest and gender crossover and have non-parallel lines.
+
+However, because visual plots can reflect sampling noise we formally tested for interaction using a type III ANOVA test. None of the interactions involving our covariate (political interest) were statistically significant, which supports our ability to treat political interest as an additive covariate. However, our type III ANOVA test did find that gender and race did have a statistically significant interaction (p = 0.01288). So. additivity across our factors was not met and we must retain interaction terms in the three-way ANCOVA rather than fitting a main-effects-only model. 
 
 ```{r}
-anova(mod1, mod)
+mod <- lm(
+  Score ~ Wordchoice * Gender * Race +
+    Politicalinterest:(Wordchoice + Gender + Race) +
+    Politicalinterest,
+  data = data
+)
+Anova(mod, type = 3)
 ```
+Given that the interaction between race and gender was statistically significant, we decided to try a model that retained the interaction while treating both word choice and political interest as additive covariates. To determine if this is appropriate we conducted a partial F-test comparing both models. Our F-test found a p-value of 0.06619, which means we fail to reject the null hypothesis that the additional interaction terms are jointly equal to zero. So, we will proceed with the new model for the rest of our analysis.
 
-Based on the interaction plot above, the additivity condition appears questionable because several lines are nonparallel and intersect. However, after running a partial F-test to compare the additive and interaction models, it produced a p-value of 0.08052. The p-value is greater than 0.05 suggesting that we fail to reject the null hypothesis of no interaction between candidate identity and question wording. Therefore proceed with the additive model for simplicity, while acknowledging that our relatively small sample size may limit our ability to detect an interaction.
+```{r}
+mod_final <- lm(
+  Score ~ Race * Gender + Wordchoice + Politicalinterest,
+  data = data
+)
+
+anova(mod_final, mod)
+```
 
 ### Same Variance
-
 To asses same variance condition, we conducted a Levene's test. The Levene's test produced a p-value of 0.5508, which is larger than 0.05, suggesting that we fail to reject the null hypothesis of equal variances. However, the ratio of the largest to smallest standard deviation was approximately 2.86, exceeding the recommended threshold of 2. This, along with our residual plot, suggests that the equal variance condition remains questionable, and we will interpret our results with caution.
-
-Additionally, our additive ANOVA model accounted for approximately 26.38% of the observed variability in participants' willingness to vote.
-
 ```{r}
-# Levene's Test
-leveneTest(Score ~ interaction(Figurename, Wordchoice),
-           data = data)
-
-data |>
-  group_by(Figurename, Wordchoice) |>
-  summarise(
-    Variance = var(Score),
-    SD = sd(Score),
-    .groups = "drop"
-  )
+plot(mod_final, which = 1)
 ```
 
 ```{r}
-plot(mod1, which = 1)
-```
-
-```{r}
-summary(mod1)$r.squared
+leveneTest(
+  Score ~ Race * Gender * Wordchoice,
+  data = data
+)
 ```
 
 ### Independence
@@ -180,77 +219,44 @@ summary(mod1)$r.squared
 Each participant completed the survey independently, thus independence can be reasonably assumed due to the design of our study. Additionally our residuals plot does not display any obvious patterns.
 
 ```{r}
-plot(residuals(mod1), type = "p")
-abline(h = 0, col = "magenta")
+plot(residuals(mod_final), type = "p")
+abline(h = 0, col = "Hot pink")
 ```
 
 ### Normality
-
-Our Shapiro-Wilk's test on the residuals of our additive model garnered a p-value of 0.002745. Since this value is less than 0.05, we rejected the null hypothesis of normally distributed residuals. Additionally, our Q-Q plot supported that the normality condition is not met. However, this violation could be due to the nature of our survey having a five-point likert scale, so we will interpret our ANOVA results with caution
-
+Our Shapiro-Wilk's test on the residuals of our additive model garnered a p-value of 0.002745 Since this value is less than 0.05, we rejected the null hypothesis of normally distributed residuals. Additionally, our Q-Q plot supported that the normality condition is not met. However, this violation could be due to the nature of our survey having a five-point likert scale, so we will interpret our ANOVA results with caution
 ```{r}
-shapiro.test(residuals(mod1))
+shapiro.test(residuals(mod_final))
 ```
 
 ```{r}
-qqnorm(residuals(mod1))
-qqline(residuals(mod1), col = "magenta")
+qqnorm(residuals(mod_final))
+qqline(residuals(mod_final), col = "Hot pink")
 ```
 
 ### Zero Mean Residuals
 
-Our histogram looks roughly balanced and 0 centered. The mean of the residuals was -1.251722e-17, which is approximately zero. Thus we can conclude that this is satisfying the zero mean condition.
+Our histogram looks roughly balanced and 0 centered with a slight left skew. However, the mean of the residuals was -3.210939e-17, which is approximately zero. Thus we can conclude that this is satisfying the zero mean condition.
 
 ```{r}
-mean(residuals(mod1))
+mean(residuals(mod_final))
 ```
 
 ```{r}
-hist(residuals(mod1), col = "Magenta")
+hist(residuals(mod_final), col = "Hot pink")
 ```
-
-## ANOVA Results
-
-After running our ANOVA model we found statistically significant results (p-value of 0.03705) that people's willingness to vote differed depending on the political candidate identity they were given. However, our ANOVA results found no statistically significant evidence that word choice had an effect on people's willingness to vote.
-
-Additionally our results did find that those who identified as politically engaged rated candidates approximately 0.47 points higher than those who do not identify as politically engaged. However, after running our ANOVA test we found this difference was not statistically significant.
-
+# Analysis
 ```{r}
-Anova(mod1, type = 2)
-
-summary(mod1)
+Anova(mod_final, type = 2)
 ```
-
-After running our ANOVA, we conducted pairwise comparisons using a Tukey adjustment to account for multiple comparisons and determine which candidate identities differed significantly. We found black male political candidates received high rating by approximately 0.952 points than white male candidates (p = 0.0204, 95% CI: \[0.114, 1.791\]). All other pairwise comparisons had p-values greater than 0.05 suggesting insufficient evidence of differences between the remaining candidate identities.
-
-These findings went against our original hypothesis that white female political candidates would receive the highest ratings. However, given the violations to the normality and equal variance conditions these results should be interpreted with caution.
-
+Using our final mode, we conducted a Type II ANOVA test to determine the effects of candidate race, gender, question wording, political interest, and interaction between race and gender on a persons' likelihood to vote. Our results found a statistically significant effect of race (p-value of 0.03856) and the interaction between race and gender (p-value of 0.03671). Because of the significant interaction between race and gender, the results of race should be interpreted in conjunction with gender. We will proceed with pairwise comparisons to further investigate the interaction between race and gender.
 ```{r}
 library(emmeans)
-emm <- emmeans(mod1, ~ Figurename)
+
+emm <- emmeans(mod_final, ~ Race * Gender)
+
+emm
 
 pairs(emm, adjust = "tukey")
-
-confint(pairs(emm, adjust = "tukey"))
 ```
 
-```{r}
-tukey_df <- as.data.frame(
-  confint(pairs(emm, adjust = "tukey"))
-)
-
-ggplot(tukey_df, aes(x = contrast, y = estimate)) +
-  geom_hline(yintercept = 0, linetype = "dashed",
-             color = "purple") +
-  geom_point(size = 3, color = "magenta") +
-  geom_errorbar(aes(ymin = lower.CL, ymax = upper.CL),
-                width = 0.15, color = "magenta") +
-  theme_minimal() +
-  coord_flip() 
-```
-
-# Conclusion
-
-We originally set out to answer the research question of how race and gender affect Smith students’ reported likelihood of voting for political figures. We also were interested in how word choice and reported interest in politics also affected these outcomes. We found insufficient evidence of an interaction between candidate identity and question wording, we found statistically significant evidence that participants reported being more likely to vote for Black male candidates than White male candidates. It is important, however, that we acknowledge that there were limitations in our study that might reduce the scope of our findings. First, our assumption of normality was violated, which limits the validity of our results. Our assumption of equal variance was also questionable, which again requires that we interpret these results with caution. The data set we pulled from was SDS 290 and PSY 100 students who might be more or less politically motivated than the overall Smith population. This limits our ability to generalize to the larger Smith population as we might have had different results if we pooled from a wider selection of students. Our sample size of 51 students was also small compared to the overall Smith student body, which further reduces the ability of our data set to represent the population. The significance in our results should be interpreted with caution.
-
-Future studies could expand on this topic by recruiting a larger and more representative sample of Smith students. Additionally future studies should add more variables to each candidate profile, like political affiliation and beliefs, to better understand how candidate identity interacts with other factors to influence voters' political powers.
