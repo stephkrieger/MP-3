@@ -62,8 +62,7 @@ Using a Qualtrics survey we administered a study to PSY 100 and SDS 290 students
 
 ## Descriptive Statistics
 
-Here are the descriptive statistics from our survey responses. As you can see, the group with the highest mean response for willingness to vote for them was black male with the "likely" word choice (4.833).
-
+Here are the descriptive statistics from our survey responses. As you can see, the group with the highest mean response for willingness to vote for them was black male with the "likely" word choice (4.833) and the group with the lowest was white male with the "likely" word choice (3.00). Additionally from the box plot below we can see that the likely condition had three outliers while the unlikely condition only had one. 
 
 ```{r}
 #| echo: false
@@ -84,6 +83,17 @@ knitr::kable(
   booktabs = TRUE
 )
 ```
+```{r}
+ggplot(data, aes(x = Score, y = Figurename, fill = Figurename)) + geom_boxplot() + 
+  facet_wrap(~Wordchoice) +
+  coord_flip() + 
+  theme_classic() +
+  theme(legend.position = "none")  +
+  theme(axis.text.x = element_text(angle = 45, vjust = 1, hjust = 1))
+
+```
+
+
 
 ```{r}
 # Additivity
@@ -186,6 +196,7 @@ Our histogram looks roughly balanced and 0 centered. The mean of the residuals w
 ```{r}
 mean(residuals(mod1))
 ```
+
 ```{r}
 hist(residuals(mod1), col = "Magenta")
 ```
@@ -194,7 +205,7 @@ hist(residuals(mod1), col = "Magenta")
 
 After running our ANOVA model we found statistically significant results (p-value of 0.03705) that people's willingness to vote differed depending on the political candidate identity they were given. However, our ANOVA results found no statistically significant evidence that word choice had an effect on people's willingness to vote.
 
-Additionally our results did find that those who identified as politically engaged rated candidates approximately 0.47 points higher than those who do not identify as politically engaged. However, after running our ANOVA test we found this difference was not statistically significant. 
+Additionally our results did find that those who identified as politically engaged rated candidates approximately 0.47 points higher than those who do not identify as politically engaged. However, after running our ANOVA test we found this difference was not statistically significant.
 
 ```{r}
 Anova(mod1, type = 2)
