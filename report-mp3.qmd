@@ -52,11 +52,13 @@ data <- data |>
 
 # Introduction
 
-Our study is designed to explore how race and gender affect Smith students' perceptions of political figures. We also aimed to understand the relationship between political engagement and perception based on race and gender. We hypothesized that Smith students who were politically engaged would respond more positively to female and white political figures than black and male political figures. We hypothesized that there would be an interaction effect between race and gender in which white female politicians would be perceived the most highly. We also expected that students who reported being politically engaged would generally rate all politicians more positively than those who reported being less politically engaged.
+Our study is designed to explore how race and gender affect Smith students' perceptions of political figures. We also aimed to understand the relationship between political engagement and perception based on race and gender. We hypothesized that Smith students who were politically engaged would respond more positively to female and white political figures than black and male political figures. We hypothesized that participants would report the greatest willingness to vote for White female political candidates compared to the other three candidate identities. We also expected that students who reported being politically engaged would generally rate all politicians more positively than those who reported being less politically engaged.
 
 # Method
 
-Using a Qualtrics survey we administered a study to PSY 100 and SDS 290 students at Smith College and received a total of 51 responses. Our study was a 2 x 4 factorial design with a measured categorical explanatory variable, we had two factors, one with four levels and one with two levels. Our first factor was a political candidate description that had four levels. For this factor, we showed each participant an identical passage describing the political candidate and only changed their race to either black or white and their gender to either male or female. The second factor, which had two levels, involved the word choice used in our question. After showing the political figure description we asked respondents to rate how likely/unlikely they would be to vote for that candidate. Finally our measured categorical explanatory variable factor involved asking participants if they would consider themselves interested in politics prior to completing the survey. We will use an additive ANOVA model with two experimental factors and one measured categorical explanatory variable to assess our survey results.
+Using a Qualtrics survey we administered a study to PSY 100 and SDS 290 students at Smith College and received a total of 52 responses, of which 51 were completed. Our study was a 2 x 4 factorial design with a measured categorical explanatory variable, we had two factors, one with four levels and one with two levels. Each participant was randomly assigned one level for both of our factors. Our first factor was a political candidate description that had four levels. For this factor, we showed each participant an identical passage describing the political candidate and only changed their race to either black or white and their gender to either male or female. The second factor, which had two levels, involved the word choice used in our question. After showing the political figure description we asked respondents to rate how likely/unlikely they would be to vote for that candidate. Participants were able to respond to this question on a five-point scale from either 1 (Extremely unlikely) to 5 (Extremely likely).
+
+Finally our measured categorical explanatory variable factor involved asking participants if they would consider themselves interested in politics prior to completing the survey. We will use an additive ANOVA model with two experimental factors and one measured categorical explanatory variable to assess our survey results.
 
 # Results
 
@@ -84,12 +86,18 @@ knitr::kable(
 )
 ```
 ```{r}
+#| echo: false
 ggplot(data, aes(x = Score, y = Figurename, fill = Figurename)) + geom_boxplot() + 
   facet_wrap(~Wordchoice) +
   coord_flip() + 
   theme_classic() +
   theme(legend.position = "none")  +
-  theme(axis.text.x = element_text(angle = 45, vjust = 1, hjust = 1))
+  theme(axis.text.x = element_text(angle = 45, vjust = 1, hjust = 1)) +
+  labs(
+    title = "Mean Response of Willingness to Vote",
+    y = "Political Candidate",
+    x = "Score 1 - 5"
+  )
 
 ```
 
@@ -169,7 +177,7 @@ summary(mod1)$r.squared
 
 ### Independence
 
-Each participant completed the survey independently, thus independence was met. Additionally our residuals plot does not display any obvious patterns.
+Each participant completed the survey independently, thus independence can be reasonably assumed due to the design of our study. Additionally our residuals plot does not display any obvious patterns.
 
 ```{r}
 plot(residuals(mod1), type = "p")
@@ -243,4 +251,6 @@ ggplot(tukey_df, aes(x = contrast, y = estimate)) +
 
 # Conclusion
 
-We originally set out to answer the research question of how race and gender affect Smith students’ reported likelihood of voting for political figures. We also were interested in how word choice and reported interest in politics also affected these outcomes. We found no interaction effects present between any of these factors. However, we did find that Smith students reported being significantly more likely to vote for black male politicians than white male politicians. It is important, however, that we acknowledge that there were limitations in our study that might reduce the scope of our findings. First, our assumption of normality was violated, which limits the validity of our results. Our assumption of equal variance was also questionable, which again requires that we interpret these results with caution. The data set we pulled from was SDS 290 and PSY 100 students who might be more or less politically motivated than the overall Smith population. This limits our ability to generalize to the larger Smith population as we might have had different results if we pooled from a wider selection of students. Our sample size of 51 students was also small compared to the overall Smith student body, which further reduces the ability of our data set to represent the population. The significance in our results should be interpreted with caution.
+We originally set out to answer the research question of how race and gender affect Smith students’ reported likelihood of voting for political figures. We also were interested in how word choice and reported interest in politics also affected these outcomes. We found insufficient evidence of an interaction between candidate identity and question wording, we found statistically significant evidence that participants reported being more likely to vote for Black male candidates than White male candidates. It is important, however, that we acknowledge that there were limitations in our study that might reduce the scope of our findings. First, our assumption of normality was violated, which limits the validity of our results. Our assumption of equal variance was also questionable, which again requires that we interpret these results with caution. The data set we pulled from was SDS 290 and PSY 100 students who might be more or less politically motivated than the overall Smith population. This limits our ability to generalize to the larger Smith population as we might have had different results if we pooled from a wider selection of students. Our sample size of 51 students was also small compared to the overall Smith student body, which further reduces the ability of our data set to represent the population. The significance in our results should be interpreted with caution.
+
+Future studies could expand on this topic by recruiting a larger and more representative sample of Smith students. Additionally future studies should add more variables to each candidate profile, like political affiliation and beliefs, to better understand how candidate identity interacts with other factors to influence voters' political powers.
