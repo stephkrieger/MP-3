@@ -62,13 +62,14 @@ data <- data |>
 
 # Introduction
 
-Our study is designed to explore how race and gender affect Smith students' perceptions of political figures. We also aimed to understand the relationship between political engagement and perception based on race and gender. We hypothesized that participants would report the greatest likelihood to vote for White female political candidates compared to the other three candidate identities. We also expected that students who reported being politically engaged would generally rate all politicians more positively than those who reported being less politically engaged.
+Our study is designed to explore how race and gender affect Smith students' perceptions of political figures. We also aimed to understand the relationship between political engagement and perception of political figures based on race and gender. We were further interested in how these factors differed when we presented different word choices of “likely” and “unlikely”. We hypothesized that participants would report the greatest likelihood to vote for White female political candidates compared to the other three candidate identities. We also expected that students who reported being politically engaged would generally rate all politicians more positively than those who reported being less politically engaged. Finally, we expected that word choice would have an effect on reported likelihood of voting, with participants who were provided with “unlikely” word choice reporting lower likelihood scores.
 
 # Results
 
 ## Descriptive Statistics
 
 Based on our survey responses, the political candidate that received the highest mean responses for those likely to vote for them was black male (4.64) and the lowest was white male (3.58).
+
 
 ```{r}
 #| echo: false
@@ -89,7 +90,7 @@ knitr::kable(
   booktabs = TRUE)
 ```
 
-Interestingly mean responses were higher when participants were presented with the word choice unlikely. Overall, black male candidates presented with the likely word choice had the highest reported responses for likelihood to vote, where as white male candidates presented with the likely word choice had the lowest.
+Interestingly, mean responses were higher when participants were presented with the word choice unlikely. Overall, black male candidates presented with the likely word choice had the highest reported responses for likelihood to vote, whereas white male candidates presented with the likely word choice had the lowest.
 
 ```{r}
 #| echo: false
@@ -133,13 +134,14 @@ knitr::kable(
 
 ## Conditions
 
-Before running our analysis, first we must check conditions to ensure a multi factor ANOVA test is the right fit.
+Before running our analysis, first we must check conditions to ensure a multi-factor-ANOVA test is the right fit for our dataset.
 
 ### Constant
 
 We assume that the effects are constant based on the design of the Qualtrics survey as each participant was presented with the conditions in the same manner.
 
 ### Additivity
+
 
 ```{r}
 library(dplyr)
@@ -189,9 +191,9 @@ p4 <- make_plot("Politicalinterest", "Gender", "Political Interest", "Dark2")
 
 ```
 
-First we checked interaction visually by making four two-way interaction plots. The first interaction plot in the upper left shows the relationship between word choice and race, which shows non-parallel lines with no crossover The second interaction plot on the upper right shows word choice and gender, and is not parallel and does have intersecting lines. The bottom left displayed political interest and race again with lines that are not parallel but that do have no intersection. Finally, the bottom right shows political interest and gender crossover and have non-parallel lines.
+First, we checked interaction visually by making four two-way interaction plots. The first interaction plot in the upper left shows the relationship between word choice and race, which shows non-parallel lines with no crossover. This does not suggest that an interaction is present. The second interaction plot on the upper right shows word choice and gender, and is not parallel and does have intersecting lines. This suggests an interaction is present. The bottom left displayed political interest and race again with lines that are not parallel but that do have no intersection. This again suggests that there is an interaction effect between race and political interest. Finally, the bottom right shows political interest and gender crossover and have non-parallel lines. This suggests there is an interaction effect between political interest and gender. 
 
-However, because visual plots can reflect sampling noise we formally tested for interaction using a type III ANOVA test. None of the interactions involving our (political interest) were statistically significant, which supports our ability to treat political interest as an additive covariate. However, our type III ANOVA test did find that gender and race did have a statistically significant interaction (p = 0.01288). This is also inforced when looking at the interaction plot for race and gender below.
+However, because visual plots can reflect sampling noise we formally tested for interaction using a type III ANOVA test. None of the interactions involving our (political interest) were statistically significant, which supports our ability to treat political interest as an additive covariate. However, our type III ANOVA test did find that gender and race did have a statistically significant interaction (p = 0.01288). This is also enforced when looking at the interaction plot for race and gender below.
 
 ```{r}
 mod <- lm(
@@ -235,7 +237,8 @@ anova(mod_final, mod)
 
 ### Same Variance
 
-To asses the equal variance condition, we conducted a Levene's test. The Levene's test produced a p-value of 0.5508, which is larger than 0.05, suggesting that we fail to reject the null hypothesis of equal variances. However, the ratio of the largest to smallest standard deviation was approximately 2.86, exceeding the recommended threshold of 2. This, along with our residual plot, suggests that the equal variance condition remains questionable, and we will interpret our results with caution.
+To assess the equal variance condition, we conducted a Levene's test. The Levene's test produced a p-value of 0.5508, which is larger than 0.05, suggesting that we fail to reject the null hypothesis of equal variances. However, the ratio of the largest to smallest standard deviation was approximately 2.86, exceeding the recommended threshold of 2. This, along with our residual plot, suggests that the equal variance condition remains questionable, and we will interpret our results with caution.
+
 
 ```{r}
 plot(mod_final, which = 1)
@@ -250,7 +253,7 @@ leveneTest(
 
 ### Independence
 
-Each participant completed the survey independently, thus independence can be reasonably assumed due to the design of our study. Additionally our residuals plot does not display any obvious patterns.
+Each participant completed the survey independently, thus independence can be reasonably assumed due to the design of our study. Additionally our residual plot does not display any obvious patterns.
 
 ```{r}
 plot(residuals(mod_final), type = "p")
@@ -288,7 +291,8 @@ hist(residuals(mod_final), col = "Hot pink")
 Anova(mod_final, type = 2)
 ```
 
-Using our final model, we conducted a Type II ANOVA test to determine the effects of candidate race, gender, question wording, political interest, and interaction between race and gender on a persons' likelihood to vote. Our results found a statistically significant effect of race (p-value of 0.03856) and the interaction between race and gender (p-value of 0.03671). Because of the significant interaction between race and gender, the results of race should be interpreted in conjunction with gender. We will proceed with pairwise comparisons to further investigate the interaction between race and gender.
+Using our final model, we conducted a Type II ANOVA test to determine the effects of candidate race, gender, question wording, political interest, and interaction between race and gender on a person's likelihood to vote. Our results found a statistically significant effect of race (p-value of 0.03856) and the interaction between race and gender (p-value of 0.03671). Because of the significant interaction between race and gender, the results of race should be interpreted in conjunction with gender. We will proceed with pairwise comparisons to further investigate the interaction between race and gender.
+
 
 ```{r}
 library(emmeans)
@@ -301,7 +305,7 @@ pairs(emm, adjust = "tukey")
 ```
 Our pairwise comparisons of the estimated marginal means using Tukey adjustment found only a statistically significant difference between black male and white male candidates (p-value = 0.0204). After accounting for question wording and self-reported political interest, participants reported being more likely to vote for black male candidates 0.95 points higher than white male candidates. However, one noteworthy observation is that there was no statistically significant difference between black female and white female candidates. 
 
-These findings help support the significant interaction between race and gender, suggesting that the relationships between candidate race and participant's reported likelihood to vote depends on the candidates gender.
+These findings help support the significant interaction between race and gender, suggesting that the relationships between candidate race and participant's reported likelihood to vote depends on the candidate's gender.
 
 Despite the black male candidates receiving the highest estimated mean, our results did not provide sufficient evidence to claim the participants preferred this candidate over either female candidate. So, our findings do not support our initial hypothesis that the white female candidate would receive the highest responses for likelihood of being voted for. 
 
@@ -310,9 +314,8 @@ Additionally, participants who reported being interested in politics did report 
 However, given our violations of the ANOVA condition, these results should be interpreted with caution.
 
 ## Limitations
-While considering our results, it is important to keep in mind a few limitations. First, the five-point Likert scale used to measure participants’ likelihood of voting resulted in departures from normality, and the equal variance condition remained questionable. Additionally, the dataset we pulled from was SDS 290 and PSY 100 students who might be more or less politically motivated than the overall Smith population. This limits our ability to generalize to the larger Smith population as we might have had different results if we pooled from a wider selection of students. Our sample size of 38 students was also small compared to the overall Smith student body, which further reduces the ability of our data set to represent the population. The significance in our results should be interpreted with caution.
+While considering our results, it is important to keep in mind a few limitations. First, the five-point Likert scale used to measure participants’ likelihood of voting resulted in departures from normality, and the equal variance condition remained questionable. Additionally, the dataset we pulled from was SDS 290 and PSY 100 students who might be more or less politically motivated than the overall Smith population. This limits our ability to generalize to the larger Smith population as we might have had different results if we pooled from a wider selection of students. Our sample size of 38 students was also small compared to the overall Smith student body, which further reduces the ability of our data set to represent the population. The significance in our results should be interpreted with caution. Future studies should use a broader demographic of Smith students and aim for a larger sample size. These studies could also benefit by looking into the political party of each candidate to understand if that has an impact on people's likelihood to vote for them and if it would interact with race or gender.
 
-Future studies should use a broader demographic of Smith students and could also look into if the political party of each candidate has an impact on peoples likelihood to vote for them.
 
 
 
